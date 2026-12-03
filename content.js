@@ -939,17 +939,46 @@
     return draft;
   }
 
-  // The two endpoints name the photos differently, and the wrong name is not
-  // ignored: `assigned_photos` is what creates a draft, `photos` is what
-  // completes one. Measured against a scratch draft, the creation spelling drew
-  // `photos: Error uploading photo` every time and this one drew nothing.
-  function forCompletion(item, draftId) {
-    const { assigned_photos: attached, ...rest } = item;
-    return {
-      ...rest,
-      id: draftId,
-      photos: (attached || []).map(photo => ({ id: photo.id, orientation: photo.orientation || 0 })),
-    };
+  // Making a draft copies each uploaded photo into one of the draft's own,
+  // under a new id: uploads numbered 3995… came back as 4829…. Completion
+  // checks the photos it is sent against the draft's, and refuses the upload
+  // ids with "photos: Error uploading photo". Vinted's form never meets this:
+  // it opens a draft before publishing it, so the ids it holds are the
+  // draft's. The draft keeps a photo's orientation under high_resolution.
+  function photosOfDraft(stored) {
+    return (stored.photos || []).map(photo => ({
+      id: photo.id,
+      orientation: photo.orientation || (photo.high_resolution && photo.high_resolution.orientation) || 0,
+    }));
+  }
+
+  // GET /item_upload/drafts/<id> is a 404, but the editor endpoint answers for
+  // a draft as it does for a listing. A 404 here means the draft is gone, and
+  // carries its status so the caller builds a new one.
+  async function loadDraftPhotos(csrf, draftId) {
+    const reply = await bridgedFetch(`${SITE}/api/v2/item_upload/items/${draftId}`, {
+      credentials: 'include',
+      headers: await readHeaders(csrf),
+    });
+    if (!reply.ok) {
+      const body = await reply.text().catch(() => '');
+      await noteRefusal(reply, body);
+      const failure = fail('relist.error.publishFailed', explainFailure(reply.status, body));
+      failure.status = reply.status;
+      throw failure;
+    }
+    const parsed = await reply.json();
+    return photosOfDraft(parsed.item || parsed);
+  }
+
+  // Completion takes the draft as creation did, photos under `assigned_photos`:
+  // that is what Vinted's own form sends to both endpoints. For a while in
+  // 2026 completion wanted them renamed to `photos`; by November it refused
+  // that name with "photos: Error uploading photo; assigned_photos: is
+  // required" (issues #23 and #24), so the wrong spelling is not ignored
+  // either way. The photos themselves are the draft's, not the uploads.
+  function forCompletion(item, draftId, photos) {
+    return { ...item, id: draftId, assigned_photos: photos };
   }
 
   // Completion validates the draft in the request body, not the one already
@@ -957,11 +986,13 @@
   // nothing else, 62 bytes of it. Echoing that back made Vinted refuse the
   // publish with every required field reported empty — title, category, price,
   // size, brand — while the same draft published by hand from Vinted's own
-  // form. Nor can the draft be read back to check: GET /item_upload/drafts/<id>
-  // is a 404. So the payload that built the draft is the only full copy there
-  // is, and it goes out again wearing the id the draft was given.
+  // form. The draft can be read back through the editor endpoint, but in the
+  // editor's shape (color1_id, brand_dto, photos as objects), not the one
+  // completion takes. So the payload that built the draft is the only full
+  // copy there is, and it goes out again wearing the id the draft was given
+  // and the photos the draft holds.
   async function publishDraft(csrf, draft, sessionId, item) {
-    const full = item ? forCompletion(item, draft.id) : draft;
+    const full = item ? forCompletion(item, draft.id, await loadDraftPhotos(csrf, draft.id)) : draft;
 
     const reply = await bridgedFetch(`${SITE}/api/v2/item_upload/drafts/${draft.id}/completion`, {
       method: 'POST',
