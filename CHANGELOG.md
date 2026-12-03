@@ -5,6 +5,37 @@ All notable changes to Bumpline are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.8] - 2026-12-03
+
+Relisting works again. Since November every relist stopped halfway: the
+original was deleted, the copy was kept on the device and in the seller's
+drafts, and Vinted refused to publish it with "photos: Error uploading photo;
+assigned_photos: is required" (#23, #24). Vinted had changed how a draft is
+published in two ways at once, and Bumpline now follows both.
+
+A relist left stuck by 1.1.7 needs nothing from the seller. It publishes by
+itself on the next wardrobe page opened, or from *Retry now* on its card, and
+the draft it left behind is removed. One whose draft the seller has already
+published by hand is recognised as done: nothing is published twice, and
+nothing is deleted.
+
+### Fixed
+
+- **Publishing a draft was refused over its photos.** Completion takes the
+  photos under `assigned_photos` again, the name draft creation uses, where for
+  a while it had wanted `photos`. And making a draft copies each uploaded photo
+  into one of the draft's own, under a new id, and completion checks the photos
+  it is sent against the draft's: the upload ids were refused even under the
+  right name. Bumpline now reads the draft back just before publishing it and
+  sends the draft's own photos, as Vinted's form does.
+
+### Changed
+
+- **A stuck relist looks at its draft before trying again.** If the draft has
+  gone live, because the seller published it from their drafts, the relist
+  counts as done and its card goes away. A relist started fresh has no draft
+  yet and makes no extra call.
+
 ## [1.1.7] - 2026-10-28
 
 A problem can be reported without a GitHub account now. *Report a problem* in
@@ -946,6 +977,7 @@ three to five minutes an item, and one distraction can lose the item entirely.
 - Manifest V3, two permissions (`storage`, `webRequest`), zero dependencies, and
   no network calls to anything except Vinted itself.
 
+[1.1.8]: https://github.com/g1ampy/Bumpline/releases/tag/v1.1.8
 [1.1.7]: https://github.com/g1ampy/Bumpline/releases/tag/v1.1.7
 [1.1.6]: https://github.com/g1ampy/Bumpline/releases/tag/v1.1.6
 [1.1.5]: https://github.com/g1ampy/Bumpline/releases/tag/v1.1.5
