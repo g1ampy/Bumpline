@@ -953,9 +953,9 @@
   }
 
   // GET /item_upload/drafts/<id> is a 404, but the editor endpoint answers for
-  // a draft as it does for a listing. A 404 here means the draft is gone, and
-  // carries its status so the caller builds a new one.
-  async function loadDraftPhotos(csrf, draftId) {
+  // a draft as it does for a listing. A refusal carries its status: a 404
+  // means the draft is gone, and the caller builds a new one.
+  async function readDraft(csrf, draftId) {
     const reply = await bridgedFetch(`${SITE}/api/v2/item_upload/items/${draftId}`, {
       credentials: 'include',
       headers: await readHeaders(csrf),
@@ -968,7 +968,43 @@
       throw failure;
     }
     const parsed = await reply.json();
-    return photosOfDraft(parsed.item || parsed);
+    return parsed.item || parsed;
+  }
+
+  async function loadDraftPhotos(csrf, draftId) {
+    return photosOfDraft(await readDraft(csrf, draftId));
+  }
+
+  // Publishing a draft keeps its id, and the editor endpoint then answers
+  // is_draft: false for it. Only that answer counts: a reply without the field
+  // is no reason to end a relist that has not been published.
+  function isLive(stored) {
+    return Boolean(stored) && stored.is_draft === false;
+  }
+
+  function draftsOf(record) {
+    return [record.draft && record.draft.id, record.staleDraft].filter(Boolean);
+  }
+
+  // A relist stuck under 1.1.7 left its copy in the seller's drafts, where they
+  // could publish it by hand. Retried blindly, it would come out twice, and the
+  // draft they published could be the one sent for deletion as stale. So each
+  // draft the record holds is read first, and one that has gone live means the
+  // relist is done. A draft that is gone is passed over, as the retry has
+  // always dealt with that; any other refusal stops the attempt, because
+  // publishing without knowing is how the duplicate would be made.
+  async function publishedByHand(csrf, record) {
+    for (const id of draftsOf(record)) {
+      let stored;
+      try {
+        stored = await readDraft(csrf, id);
+      } catch (err) {
+        if (err.status === 404) continue;
+        throw err;
+      }
+      if (isLive(stored)) return stored;
+    }
+    return null;
   }
 
   // Completion takes the draft as creation did, photos under `assigned_photos`:
@@ -2101,6 +2137,7 @@
   async function attemptPublish(itemId, record, onAttempt, canAsk) {
     let lastError = null;
     let sizeAsked = false;
+    let handChecked = false;
     let allowed = PUBLISH_ATTEMPTS;
     const pace = await paceProfile();
 
@@ -2127,6 +2164,15 @@
 
       if (csrf) {
         try {
+          // A fresh relist holds no draft yet, so this costs it nothing.
+          if (!handChecked) {
+            const live = await publishedByHand(csrf, record);
+            handChecked = true;
+            if (live) {
+              trace('the copy was already published', live.id);
+              return live;
+            }
+          }
           if (!record.draft) {
             record.draft = await openDraft(csrf, record.item, record.sessionId);
             await savePending(itemId, record);

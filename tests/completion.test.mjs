@@ -17,8 +17,9 @@ function cut(name) {
   return found[0];
 }
 
-const { photosOfDraft, forCompletion } = new Function(
-  `${cut('photosOfDraft')}\n${cut('forCompletion')}\nreturn { photosOfDraft, forCompletion };`
+const { photosOfDraft, forCompletion, isLive, draftsOf } = new Function(
+  `${cut('photosOfDraft')}\n${cut('forCompletion')}\n${cut('isLive')}\n${cut('draftsOf')}\n` +
+    'return { photosOfDraft, forCompletion, isLive, draftsOf };'
 )();
 
 // The fields the draft was created with, as the relist builds them: the photo
@@ -92,5 +93,37 @@ describe('forCompletion', () => {
     const before = JSON.stringify(created);
     forCompletion(created, 11074132883, photosOfDraft(stored));
     assert.equal(JSON.stringify(created), before);
+  });
+});
+
+// A relist stuck under 1.1.7 left its copy in the seller's drafts, and some
+// sellers published it from there by hand. Publishing keeps the draft's id, and
+// the editor endpoint then answers is_draft: false for it.
+describe('isLive', () => {
+  it('knows a draft that has been published', () => {
+    assert.equal(isLive({ id: 11074187898, is_draft: false }), true);
+  });
+
+  it('leaves a draft that is still a draft', () => {
+    assert.equal(isLive({ id: 11074132883, is_draft: true }), false);
+  });
+
+  // Only Vinted's own word that it is not a draft counts: a reply without the
+  // field must not end a relist that has not been published.
+  it('does not guess when the field is missing', () => {
+    assert.equal(isLive({ id: 1 }), false);
+    assert.equal(isLive(null), false);
+  });
+});
+
+describe('draftsOf', () => {
+  it('lists the current draft and the one it replaced', () => {
+    assert.deepEqual(draftsOf({ draft: { id: 7 }, staleDraft: 5 }), [7, 5]);
+  });
+
+  it('lists only the drafts the record has', () => {
+    assert.deepEqual(draftsOf({ draft: null, staleDraft: 11074132883 }), [11074132883]);
+    assert.deepEqual(draftsOf({ draft: { id: 7 } }), [7]);
+    assert.deepEqual(draftsOf({}), []);
   });
 });
