@@ -33,16 +33,27 @@ describe('clean', () => {
 });
 
 describe('format', () => {
-  it('stamps the time, says what an error was, and cleans the line', () => {
+  it('stamps the date and time, says what an error was, and cleans the line', () => {
     assert.equal(
       L.format(['relist failed for', 4829301123, new Error('boom')], new Date(2026, 9, 27, 12, 4, 31)),
-      '12:04:31 relist failed for [id] Error: boom',
+      '2026-10-27 12:04:31 relist failed for [id] Error: boom',
     );
+  });
+
+  // A log covers days, and a time alone cannot say which line came from
+  // which: issue #32's showed a relist at 11:10 with nothing to place it.
+  it('pads the month and the day', () => {
+    assert.match(L.format(['x'], new Date(2026, 0, 5, 9, 3, 7)), /^2026-01-05 09:03:07 x$/);
+  });
+
+  it('keeps the stamp through the cleaning', () => {
+    const line = L.format(['x'], new Date(2026, 11, 4, 11, 10, 20));
+    assert.equal(L.clean(line), line);
   });
 
   it('cuts a long object short', () => {
     const line = L.format([{ text: 'x'.repeat(1000) }], new Date(2026, 9, 27, 0, 0, 0));
-    assert.ok(line.length < 320);
+    assert.ok(line.length <= '2026-10-27 00:00:00 '.length + 300);
   });
 });
 
@@ -210,7 +221,7 @@ describe('record, from many places at once', () => {
     const storage = memoryStorage();
     await Promise.all([L.record(storage, ['one']), L.record(storage, ['two']), L.record(storage, ['three'])]);
     const lines = await L.read(storage);
-    assert.deepEqual(lines.map(line => line.slice(9)), ['one', 'two', 'three']);
+    assert.deepEqual(lines.map(line => line.replace(/^\S+ \S+ /, '')), ['one', 'two', 'three']);
   });
 });
 

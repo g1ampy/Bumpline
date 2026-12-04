@@ -68,9 +68,14 @@ const BumplineLog = (() => {
     }
   }
 
+  // The date as well as the time: a log covers days, and with the time alone a
+  // report could not say which day a line came from. Local time, written
+  // year first so no reader takes 04/12 for April. Four digits are one short
+  // of what clean() takes for an item number, so the stamp comes through.
   function format(parts, now = new Date()) {
+    const date = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
     const time = `${two(now.getHours())}:${two(now.getMinutes())}:${two(now.getSeconds())}`;
-    return clean(`${time} ${parts.map(describe).join(' ')}`);
+    return clean(`${date} ${time} ${parts.map(describe).join(' ')}`);
   }
 
   const bytes = text => new TextEncoder().encode(text).length;
