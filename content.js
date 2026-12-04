@@ -2270,6 +2270,11 @@
       // without any, say so at once: the listing is live and the seller is the
       // only one who can fix it.
       const photos = published.photos;
+      // A failure always left a line in the log and a success never did, so a
+      // report could not tell a relist that worked from one still running
+      // (issue #32). Cleaned, the ids read [id]; what counts is the line.
+      const photoCount = Array.isArray(photos) ? photos.length : '?';
+      trace('relisted item', itemId, 'as', newId, `with ${photoCount} photo(s)`);
       if (Array.isArray(photos) && !photos.length) {
         toast(T('toast.relistedNoPhotos'), 'bad');
       } else {
@@ -3014,6 +3019,7 @@
         setButtonLabel(button, T('button.savingDraft'));
         await step(pace);
         await openDraft(csrf, item, sessionId);
+        trace('copied item', itemId, 'to the drafts, original kept');
         toast(T('toast.copiedToDrafts'));
         return;
       }
@@ -3089,6 +3095,7 @@
       if (draftOnly) {
         // The draft is the finished result, not something still pending.
         await forgetPending(itemId);
+        trace('relisted item', itemId, 'as draft', draft && draft.id);
         await settle(itemId, T('toast.originalDeletedDraft'));
         return;
       }
