@@ -5,6 +5,17 @@ All notable changes to Bumpline are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **The website has moved to getbumpline.com.** The panel's links, the welcome
+  and goodbye pages and the notices file,
+  `https://getbumpline.com/broadcast.json`, all use the new address, and so
+  does the privacy policy. The old address, bumpline.giampy.tech, no longer
+  answers: earlier versions cannot fetch notices, and their links to the
+  website lead nowhere, until they update.
+
 ## [1.1.8] - 2026-12-03
 
 Relisting works again. Since November every relist stopped halfway: the

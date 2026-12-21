@@ -393,7 +393,7 @@ ext.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 // gone, so it could not live anywhere else. Both are plain visits to a static
 // site, in the language the browser asks for, with nothing of the seller's
 // attached to them.
-const SITE = 'https://bumpline.giampy.tech';
+const SITE = 'https://getbumpline.com';
 
 // Installed from the store the extension draws nothing anywhere until you are
 // on your own Vinted wardrobe, so a new user sees an empty toolbar and assumes

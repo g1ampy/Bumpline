@@ -27,7 +27,7 @@
 // called, so the tests can load it on its own.
 
 const BumplineBroadcast = (() => {
-  const FILE_URL = 'https://bumpline.giampy.tech/broadcast.json';
+  const FILE_URL = 'https://getbumpline.com/broadcast.json';
 
   const NOTICES_KEY = 'bumpline:broadcast';
   const DISMISSED_KEY = 'bumpline:broadcastDismissed';

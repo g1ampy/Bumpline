@@ -65,7 +65,7 @@ website, described below. It contacts no third-party service of any kind.
 
 When something on Vinted's side breaks the extension, a new version takes days
 to get through store review. So the extension reads one public file from its
-website, <https://bumpline.giampy.tech/broadcast.json>, at most about once an
+website, <https://getbumpline.com/broadcast.json>, at most about once an
 hour while your browser is in use, and when you open its panel. The file holds
 short notices; one that applies to your browser, your version of the extension
 and the panel's language is shown at the top of the panel, and the important
@@ -79,7 +79,7 @@ from (see below).
 
 ### The pages it opens
 
-The extension opens three pages on its website, <https://bumpline.giampy.tech>,
+The extension opens three pages on its website, <https://getbumpline.com>,
 and no others:
 
 - **A welcome page, once, right after you install it.** It shows how to pin the

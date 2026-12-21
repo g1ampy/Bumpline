@@ -98,7 +98,7 @@ const onVinted = url => !!url && VINTED_HOST.test(url.hostname);
 // the panel rather than the browser: a seller who picked Italian over an
 // English browser reads the panel in Italian and should land on the Italian
 // page. A language added to the catalogue needs its page on the site too.
-const SITE = 'https://bumpline.giampy.tech';
+const SITE = 'https://getbumpline.com';
 
 // What the report link carries besides the language, filled in by main()
 // once the tab and the log have been read. Until then, and on a Firefox where

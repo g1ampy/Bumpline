@@ -91,7 +91,7 @@ describe('siteOf', () => {
 // either page sends the website nothing about the add-on. The page reads the
 // fragment, and it reaches anyone only if the seller sends the form.
 describe('reportUrl', () => {
-  const SITE = 'https://bumpline.giampy.tech';
+  const SITE = 'https://getbumpline.com';
 
   it('falls back to English, and leaves out what it does not know', () => {
     assert.equal(
@@ -119,7 +119,7 @@ describe('reportUrl', () => {
 // technicalAndInteraction permission, offered at install and in about:addons.
 // Without it the links carry nothing. Chrome has no such permission.
 describe('technical data', () => {
-  const SITE = 'https://bumpline.giampy.tech';
+  const SITE = 'https://getbumpline.com';
   const firefox = data_collection => ({
     permissions: { getAll: async () => (data_collection ? { permissions: [], data_collection } : { permissions: [] }) },
   });
@@ -172,17 +172,17 @@ describe('technical data', () => {
 describe('goodbyeUrl', () => {
   it('tells the goodbye page the version and, when known, the site, after the #', () => {
     assert.equal(
-      L.goodbyeUrl('https://bumpline.giampy.tech', '1.1.7', 'vinted.it'),
-      'https://bumpline.giampy.tech/goodbye/#v=1.1.7&site=vinted.it',
+      L.goodbyeUrl('https://getbumpline.com', '1.1.7', 'vinted.it'),
+      'https://getbumpline.com/goodbye/#v=1.1.7&site=vinted.it',
     );
     assert.equal(
-      L.goodbyeUrl('https://bumpline.giampy.tech', '1.1.7', null),
-      'https://bumpline.giampy.tech/goodbye/#v=1.1.7',
+      L.goodbyeUrl('https://getbumpline.com', '1.1.7', null),
+      'https://getbumpline.com/goodbye/#v=1.1.7',
     );
   });
 
   it('stays within the 1023 characters Chrome allows an uninstall address', () => {
-    assert.ok(L.goodbyeUrl('https://bumpline.giampy.tech', '1.1.7', 'vinted.com.au').length < 1023);
+    assert.ok(L.goodbyeUrl('https://getbumpline.com', '1.1.7', 'vinted.com.au').length < 1023);
   });
 });
 
