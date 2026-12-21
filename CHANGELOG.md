@@ -5,7 +5,12 @@ All notable changes to Bumpline are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.1.9] - 2026-12-21
+
+The website has a new address, getbumpline.com, and the old one is gone for
+good. This version reads its notices and opens its pages there; until a
+browser updates, the panel's links to the website lead nowhere and no notice
+reaches it. Relisting is not affected either way.
 
 ### Changed
 
@@ -15,6 +20,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   does the privacy policy. The old address, bumpline.giampy.tech, no longer
   answers: earlier versions cannot fetch notices, and their links to the
   website lead nowhere, until they update.
+- **The log notes a relist that worked.** A failure always left a line and a
+  success never did, so a report could not tell a relist that published from
+  one still running (#32). Three lines now mark the three ways a relist can
+  end well: published, with the number of photos Vinted attached; kept as a
+  draft, with the original deleted; and copied to the drafts, with the
+  original kept. Item numbers in them are cleaned to `[id]` like everywhere
+  else in the log.
+- **Each line of the log carries its date.** A log covers days, and with the
+  time alone a report could not say which day a line came from. Lines now
+  start with the local date, year first.
 
 ### Security
 
@@ -996,6 +1011,7 @@ three to five minutes an item, and one distraction can lose the item entirely.
 - Manifest V3, two permissions (`storage`, `webRequest`), zero dependencies, and
   no network calls to anything except Vinted itself.
 
+[1.1.9]: https://github.com/g1ampy/Bumpline/releases/tag/v1.1.9
 [1.1.8]: https://github.com/g1ampy/Bumpline/releases/tag/v1.1.8
 [1.1.7]: https://github.com/g1ampy/Bumpline/releases/tag/v1.1.7
 [1.1.6]: https://github.com/g1ampy/Bumpline/releases/tag/v1.1.6
