@@ -16,6 +16,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   answers: earlier versions cannot fetch notices, and their links to the
   website lead nowhere, until they update.
 
+### Security
+
+- **A notice can only link to the project's own places.** A link in the
+  notices file is kept only if it leads to getbumpline.com (or its `www.`) or
+  to github.com/g1ampy; a notice with any other link is dropped whole. Should
+  the website's domain ever be lost again, whoever took it could still serve a
+  file, but no longer send sellers anywhere from the panel.
+
 ## [1.1.8] - 2026-12-03
 
 Relisting works again. Since November every relist stopped halfway: the

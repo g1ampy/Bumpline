@@ -628,8 +628,11 @@ function newsItem(notice, stored) {
   body.textContent = notice.body;
   words.append(title, body);
 
-  // broadcast.js only stores https links; this is for a storage edited by hand.
-  if (notice.link && /^https:\/\//i.test(notice.link)) {
+  // broadcast.js only stores the project's own links, but what is in storage
+  // may have been stored by an earlier version, under the looser rule it had,
+  // or edited by hand. Checked again here, so an update closes it at once
+  // rather than at the next fetch.
+  if (notice.link && BumplineBroadcast.isOwnLink(notice.link)) {
     const link = document.createElement('a');
     link.className = 'news__link';
     link.href = notice.link;

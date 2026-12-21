@@ -58,12 +58,25 @@ const BumplineBroadcast = (() => {
   const filled = value => typeof value === 'string' && value.trim() !== '';
   const owns = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 
-  function isHttps(value) {
+  // A notice can only point at the project's own places: the website and the
+  // GitHub account. The file comes from a domain, and a domain can be lost; the
+  // first one was. Whoever took one over could serve a file of their own, and
+  // the panel would show their notice, badge the icon for it and link wherever
+  // they liked. Held to these hosts, the worst a stranger's file can do is say
+  // something, never send the seller somewhere.
+  const LINK_HOSTS = ['getbumpline.com', 'www.getbumpline.com'];
+  const LINK_GITHUB = '/g1ampy/';
+
+  function isOwnLink(value) {
+    let url;
     try {
-      return new URL(value).protocol === 'https:';
+      url = new URL(value);
     } catch (_) {
       return false;
     }
+    if (url.protocol !== 'https:' || url.port !== '' || url.username !== '' || url.password !== '') return false;
+    if (LINK_HOSTS.includes(url.hostname)) return true;
+    return url.hostname === 'github.com' && url.pathname.toLowerCase().startsWith(LINK_GITHUB);
   }
 
   // 2026-02-30 is a real string and no real day; Date would roll it over into
@@ -88,9 +101,9 @@ const BumplineBroadcast = (() => {
   // language it does not speak is passed over rather than counted against the
   // notice: the file will learn languages after this install was made, and the
   // English, Italian and French beside them are still for this seller. A link
-  // that is not https is wrong rather than dropped: a notice that lost the link
-  // it was written around would point at nothing while reading as though it
-  // did.
+  // that is not one of the project's own is wrong rather than dropped: a notice
+  // that lost the link it was written around would point at nothing while
+  // reading as though it did.
   function readText(text) {
     if (!isObject(text)) return null;
     const out = {};
@@ -98,7 +111,7 @@ const BumplineBroadcast = (() => {
       if (!LANGUAGES.includes(lang)) continue;
       if (!isObject(entry)) return null;
       if (!filled(entry.title) || !filled(entry.body)) return null;
-      if (entry.link !== undefined && !(typeof entry.link === 'string' && isHttps(entry.link))) return null;
+      if (entry.link !== undefined && !(typeof entry.link === 'string' && isOwnLink(entry.link))) return null;
       out[lang] = { title: entry.title, body: entry.body, link: entry.link === undefined ? null : entry.link };
     }
     return Object.keys(out).length ? out : null;
@@ -263,6 +276,6 @@ const BumplineBroadcast = (() => {
 
   return {
     FILE_URL, NOTICES_KEY, DISMISSED_KEY, CHECKED_KEY, CHECK_EVERY_MS, BADGE,
-    parse, compareVersions, eligible, badgeFor, refresh, here,
+    parse, compareVersions, eligible, badgeFor, refresh, here, isOwnLink,
   };
 })();

@@ -52,6 +52,34 @@ describe('parse', () => {
     assert.deepEqual(B.parse(file(bad)), []);
   });
 
+  const withLink = link => notice({ text: { en: { title: 'T', body: 'B', link } } });
+  const keepsLink = link => B.parse(file(withLink(link))).length === 1;
+
+  it('keeps a link to the website or the project on GitHub', () => {
+    assert.ok(keepsLink('https://getbumpline.com/en/#how'));
+    assert.ok(keepsLink('https://www.getbumpline.com/en/report/'));
+    assert.ok(keepsLink('https://github.com/g1ampy/Bumpline/issues/23'));
+    assert.ok(keepsLink('https://github.com/G1ampy/Bumpline/releases'));
+  });
+
+  // A lost domain must not become a way to send sellers somewhere else.
+  it('drops a notice whose link leads anywhere else', () => {
+    for (const link of [
+      'https://bumpline.giampy.tech/en/',
+      'https://getbumpline.com.evil.example/',
+      'https://evil.getbumpline.com/',
+      'https://getbumpline.com@evil.example/',
+      'https://getbumpline.com:8443/',
+      'https://user@getbumpline.com/',
+      'https://github.com/someone-else/Bumpline',
+      'https://github.com/g1ampyx/Bumpline',
+      'https://github.com/g1ampy',
+      'http://getbumpline.com/',
+    ]) {
+      assert.ok(!keepsLink(link), link);
+    }
+  });
+
   it('drops a notice in a language the extension does not speak only', () => {
     assert.deepEqual(B.parse(file(notice({ text: { de: { title: 'T', body: 'B' } } }))), []);
   });
