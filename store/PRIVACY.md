@@ -1,6 +1,6 @@
 # Bumpline — Privacy Policy
 
-Last updated: 28 October 2026
+Last updated: 23 December 2026
 
 Bumpline is a browser extension that relists your own Vinted listings. This
 policy explains exactly what it touches.
@@ -107,9 +107,10 @@ goodbye and report addresses carry none of the three, and the form sends only
 what you pick and write and your browser's name and version. Chrome has no such
 permission.
 
-The site is static: it runs no analytics, sets no cookies of its own and loads
-nothing from anyone else. Your choice of language and theme on the site is
-remembered in your own browser and nowhere else.
+The site is static: it runs no analytics, sets no cookies of its own and, with
+the one exception of the check on the report form described below, loads nothing
+from anyone else. Your choice of language on the site is remembered in your own
+browser and nowhere else.
 
 The site is served by Cloudflare, which sees your IP address and browser when a
 page is requested, as any web host does. Cloudflare also screens visits for
@@ -125,8 +126,18 @@ the log first, line by line, behind an "Error log" button. When you send the
 form, the website receives what you picked and wrote, the Vinted site, your
 browser's name and major version (for example "Chrome 141"), the extension's
 version and, from the report page, the cleaned log, and posts them as a public
-issue on the project's GitHub repository. That is the whole report: it carries
-no name, email or account. To hold back spam, the website counts reports per
+issue on the project's GitHub repository, or, from the goodbye page, emails
+them to the developer. That is the whole report: it carries
+no name, email or account.
+
+To keep bots out, the form uses Cloudflare Turnstile. When you start filling it
+in, and not before, your browser loads Turnstile from
+challenges.cloudflare.com, which looks at your browser and connection to tell a
+person from a bot and sometimes asks you to tick a box. The website receives
+only its answer. What Cloudflare collects for this, and how it uses it, is
+described in its
+[Turnstile privacy addendum](https://www.cloudflare.com/turnstile-privacy-policy/).
+To hold back spam, the website also counts reports per
 sender for one hour using a salted hash of the IP address, never the address
 itself, and keeps a total for the day; both counts delete themselves. If the
 website cannot take the report, the form offers GitHub's own form filled in
@@ -176,4 +187,6 @@ every line of what is described above.
 
 ## Contact
 
-Open an issue on the project's repository.
+Write to <support@getbumpline.com>, or open an issue on the
+[project's repository](https://github.com/g1ampy/Bumpline/issues), where anyone
+can read it.
